@@ -21,6 +21,7 @@ services:
     volumes:
       - static:/backend_static
       - media:/backend_media
+      - ./data:/app/data
     depends_on:
       - db
 
