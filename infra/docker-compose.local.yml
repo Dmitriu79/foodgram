@@ -21,7 +21,7 @@ services:
     volumes:
       - static:/backend_static
       - media:/backend_media
-      - ./data:/app/data
+      - ../data:/app/data
     depends_on:
       - db
 
@@ -44,6 +44,6 @@ services:
     volumes:
       - media:/mediafiles
       - static:/staticfiles
-      - ./docs:/usr/share/nginx/html/docs
+      - ../docs:/usr/share/nginx/html/docs
     depends_on:
       - backend

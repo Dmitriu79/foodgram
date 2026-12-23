@@ -169,7 +169,7 @@ jobs:
             docker compose -f docker-compose.prod.yml \
                 exec -T backend python manage.py collectstatic --no-input
             docker compose -f docker-compose.prod.yml \
-                exec -T backend cp -r /app/collected_static/. \
+                exec -T backend cp -r /app/foodgram/collected_static/. \
                 /backend_static/static/
             docker compose -f docker-compose.prod.yml \
                 exec -T backend python manage.py load_data
