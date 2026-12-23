@@ -1,0 +1,53 @@
+volumes:
+  pg_data:
+  static:
+  media:
+
+services:
+
+  db:
+    image: postgres:13
+    container_name: db
+    env_file: .env
+    restart: unless-stopped
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-foodgram_user} -d ${POSTGRES_DB:-foodgram}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+  
+  backend:
+    image: dima79rus/foodgram_backend
+    container_name: backend
+    env_file: .env
+    restart: unless-stopped
+    volumes:
+      - static:/backend_static
+      - media:/backend_media
+      - ./data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    image: dima79rus/foodgram_frontend
+    container_name: frontend
+    command: cp -r /app/build/. /staticfiles/
+    volumes:
+      - static:/staticfiles
+  
+  gateway:
+    image: dima79rus/foodgram_gateway
+    container_name: gateway
+    ports:
+      - "127.0.0.1:8080:80"
+    restart: unless-stopped
+    volumes:
+      - media:/mediafiles
+      - static:/staticfiles
+      - ./docs:/usr/share/nginx/html/docs
+    depends_on:
+      - backend

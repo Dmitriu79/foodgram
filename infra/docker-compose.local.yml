@@ -1,0 +1,48 @@
+volumes:
+  pg_data:
+  static:
+  media:
+
+services:
+
+  db:
+    image: postgres:13
+    container_name: db
+    env_file: ../.env
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    container_name: backend
+    env_file: ../.env
+    volumes:
+      - static:/backend_static
+      - media:/backend_media
+    depends_on:
+      - db
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    command: cp -r /app/build/. /staticfiles/
+    volumes:
+      - static:/staticfiles
+
+  gateway:
+    build:
+      context: ..
+      dockerfile: nginx/Dockerfile
+    container_name: gateway
+    ports:
+      - "8000:80"
+    volumes:
+      - media:/mediafiles
+      - static:/staticfiles
+      - ./docs:/usr/share/nginx/html/docs
+    depends_on:
+      - backend
