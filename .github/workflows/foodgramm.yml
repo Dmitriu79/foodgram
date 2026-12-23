@@ -149,7 +149,7 @@ jobs:
           username: ${{ secrets.USER }}
           key: ${{ secrets.SSH_KEY }}
           source: infra/docker-compose.prod.yml
-          target: foodgram
+          target: /home/foodgram
           strip_components: 1
 
       - name: Deploy via SSH
@@ -159,7 +159,7 @@ jobs:
           username: ${{ secrets.USER }}
           key: ${{ secrets.SSH_KEY }}
           script: |
-            cd foodgram
+            cd /home/foodgram
             docker compose -f docker-compose.prod.yml pull --quiet
             docker compose -f docker-compose.prod.yml down
             docker compose -f docker-compose.prod.yml \
