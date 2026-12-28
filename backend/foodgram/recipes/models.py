@@ -5,6 +5,20 @@ from django.contrib.auth import get_user_model
 from django.db import models
 from django.utils.text import slugify
 
+from .constants import (
+    MAX_INGREDIENT_NAME_LENGTH,
+    MAX_MEASUREMENT_UNIT_LENGTH,
+    MAX_RECIPE_NAME_LENGTH,
+    MAX_TAG_NAME_LENGTH,
+    MAX_TAG_SLUG_LENGTH,
+    RECIPE_IMAGE_UPLOAD_TO,
+)
+from .validators import (
+    validate_amount_max,
+    validate_amount_min,
+    validate_cooking_time,
+)
+
 User = get_user_model()
 
 
@@ -19,12 +33,12 @@ class Recipe(models.Model):
     )
 
     name = models.CharField(
-        max_length=200,
+        max_length=MAX_RECIPE_NAME_LENGTH,
         verbose_name='Название рецепта'
     )
 
     image = models.ImageField(
-        upload_to='recipes/images/',
+        upload_to=RECIPE_IMAGE_UPLOAD_TO,
         verbose_name='Изображение рецепта'
     )
 
@@ -50,10 +64,8 @@ class Recipe(models.Model):
     cooking_time = models.PositiveIntegerField(
         verbose_name='Время приготовления (в минутах)',
         help_text='Введите время приготовления в минутах',
+        validators=[validate_cooking_time],
     )
-
-    def __str__(self):
-        return f'{self.name}'
 
     class Meta:
         """Мета настройки класса."""
@@ -66,6 +78,9 @@ class Recipe(models.Model):
             models.Index(fields=['name'], name='recipe_name_idx'),
         ]
 
+    def __str__(self):
+        return f'{self.name}'
+
 
 class Tag(models.Model):
     """Модель тега."""
@@ -77,16 +92,26 @@ class Tag(models.Model):
     }
 
     name = models.CharField(
-        max_length=200,
+        max_length=MAX_TAG_NAME_LENGTH,
         unique=True,
         verbose_name='Название тега'
     )
 
     slug = models.SlugField(
-        max_length=200,
+        max_length=MAX_TAG_SLUG_LENGTH,
         unique=True,
         verbose_name='Слаг тега'
     )
+
+    class Meta:
+        """Мета настройки класса."""
+        verbose_name = 'Тег'
+        verbose_name_plural = 'Теги'
+        ordering = ['name']
+
+    def __str__(self):
+        """Текстовое прелставление."""
+        return f'{self.name}'
 
     def save(self, *args, **kwargs):
         """Создание слага."""
@@ -96,34 +121,20 @@ class Tag(models.Model):
             )
         super().save(*args, **kwargs)
 
-    def __str__(self):
-        """Текстовое прелставление."""
-        return f'{self.name}'
-
-    class Meta:
-        """Мета настройки класса."""
-        verbose_name = 'Тег'
-        verbose_name_plural = 'Теги'
-        ordering = ['name']
-
 
 class Ingredient(models.Model):
     """Модель ингредиента."""
 
     name = models.CharField(
-        max_length=200,
+        max_length=MAX_INGREDIENT_NAME_LENGTH,
         unique=True,
         verbose_name='Название ингредиента'
     )
 
     measurement_unit = models.CharField(
-        max_length=200,
+        max_length=MAX_MEASUREMENT_UNIT_LENGTH,
         verbose_name='Единица измерения'
     )
-
-    def __str__(self):
-        """Текстовое представление."""
-        return f'{self.name}'
 
     class Meta:
         """Мета настройки класса."""
@@ -131,6 +142,10 @@ class Ingredient(models.Model):
         verbose_name = 'Ингредиент'
         verbose_name_plural = 'Ингредиенты'
         ordering = ['name']
+
+    def __str__(self):
+        """Текстовое представление."""
+        return f'{self.name}'
 
 
 class RecipeIngredient(models.Model):
@@ -145,22 +160,14 @@ class RecipeIngredient(models.Model):
     ingredient = models.ForeignKey(
         Ingredient,
         on_delete=models.CASCADE,
-        related_name='ingredient_recipes'
+        related_name='recipe_ingredients'
     )
 
-    amount = models.DecimalField(
+    amount = models.PositiveIntegerField(
         verbose_name='Количество',
         help_text='Введите количество ингредиента',
-        max_digits=8,
-        decimal_places=2
+        validators=[validate_amount_min, validate_amount_max],
     )
-
-    def __str__(self):
-        """Тестовое представление."""
-        return (
-            f'{self.amount} {self.ingredient.measurement_unit} '
-            f'{self.ingredient.name}'
-        )
 
     class Meta:
         """Мета настройки класса."""
@@ -175,6 +182,13 @@ class RecipeIngredient(models.Model):
                 name='unique_recipe_ingredient'
             )
         ]
+
+    def __str__(self):
+        """Строковое представление."""
+        return (
+            f'{self.amount} {self.ingredient.measurement_unit} '
+            f'{self.ingredient.name}'
+        )
 
 
 class UserFavoriteShoppingCart(models.Model):
@@ -194,15 +208,15 @@ class UserFavoriteShoppingCart(models.Model):
         related_name='%(app_label)s_%(class)s'
     )
 
-    def __str__(self):
-        """Тестовое представление."""
-        return f'{self.user} → {self.recipe}'
-
     class Meta:
         """Мета настройки класса."""
 
         abstract = True
         ordering = ['-id']
+
+    def __str__(self):
+        """Строковое представление."""
+        return f'{self.user} → {self.recipe}'
 
 
 class Favorite(UserFavoriteShoppingCart):

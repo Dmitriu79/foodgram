@@ -1,9 +1,9 @@
 """Комманды по загрузке ингредиентов."""
 import json
-from pathlib import Path
 
 from django.core.management.base import BaseCommand
 
+from recipes.constants import DATA_DIR, ENCODING, INGREDIENTS_FILE, TAGS_FILE
 from recipes.models import Ingredient, Tag
 
 
@@ -11,10 +11,10 @@ class Command(BaseCommand):
     'Загружает ингредиенты и теги без дублей'
 
     def handle(self, *args, **options):
-        base = Path('/app/data')
+        base = DATA_DIR
 
         # Ингредиенты
-        with open(base / 'ingredients.json', encoding='utf-8') as f:
+        with open(base / INGREDIENTS_FILE, encoding=ENCODING) as f:
             data = json.load(f)
         Ingredient.objects.bulk_create(
             [
@@ -29,9 +29,9 @@ class Command(BaseCommand):
         self.stdout.write(f'Ингредиенты: обработано {len(data)}')
 
         # Теги
-        tags_file = base / 'tags.json'
+        tags_file = base / TAGS_FILE
         if tags_file.exists():
-            with open(tags_file, encoding='utf-8') as f:
+            with open(tags_file, encoding=ENCODING) as f:
                 tags = json.load(f)
             for t in tags:
                 Tag.objects.get_or_create(name=t['name'])

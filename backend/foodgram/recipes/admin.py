@@ -16,8 +16,10 @@ admin.site.empty_value_display = '-пусто-'
 
 class RecipeIngredientInLine(admin.StackedInline):
     """Встраиваемая модель для отображения ингредиентов в админке рецептов."""
+
     model = RecipeIngredient
     extra = 0
+    min_num = 1
 
 
 @admin.register(Recipe)
@@ -27,7 +29,6 @@ class RecipeAdmin(admin.ModelAdmin):
     inlines = (RecipeIngredientInLine,)
 
     filter_horizontal = ('tags',)
-
     list_display = (
         'id',
         'author',
@@ -36,15 +37,10 @@ class RecipeAdmin(admin.ModelAdmin):
         'cooking_time',
         'favorites_count',
     )
-
     list_editable = ('name', 'description', 'cooking_time')
-
     search_fields = ('author', 'name')
-
     list_filter = ('author', 'name', 'tags', 'cooking_time')
-
     list_display_links = ('id', 'author')
-
     readonly_fields = ('favorites_count', )
 
     def get_queryset(self, request):
@@ -65,13 +61,9 @@ class TagAdmin(admin.ModelAdmin):
     """Админка модели тега."""
 
     list_display = ('id', 'name', 'slug')
-
     list_editable = ('name', 'slug')
-
     search_fields = ('name', 'slug')
-
     list_filter = ('name', 'slug')
-
     list_display_links = ('id',)
 
 
@@ -80,13 +72,9 @@ class IngredientAdmin(admin.ModelAdmin):
     """Админка модели ингредиента."""
 
     list_display = ('id', 'name', 'measurement_unit')
-
     list_editable = ('name', 'measurement_unit')
-
     search_fields = ('name', 'measurement_unit')
-
     list_filter = ('name', 'measurement_unit')
-
     list_display_links = ('id',)
 
 
@@ -95,11 +83,8 @@ class FavoriteAdmin(admin.ModelAdmin):
     """Админка модели избранного."""
 
     list_display = ('id', 'user', 'recipe')
-
     search_fields = ('user', 'recipe')
-
     list_filter = ('user', 'recipe')
-
     list_display_links = ('id', 'user', 'recipe')
 
 
@@ -108,9 +93,6 @@ class ShoppingCartAdmin(admin.ModelAdmin):
     """Админка модели корзины покупок."""
 
     list_display = ('id', 'user', 'recipe')
-
     search_fields = ('user', 'recipe')
-
     list_filter = ('user', 'recipe')
-
     list_display_links = ('id', 'user', 'recipe')

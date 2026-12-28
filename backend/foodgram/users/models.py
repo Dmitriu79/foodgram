@@ -1,82 +1,69 @@
 """Модели пользователей."""
-from django.contrib.auth.models import AbstractUser, BaseUserManager
+from django.contrib.auth.models import AbstractUser
 from django.db import models
 
-
-class CustomUserManager(BaseUserManager):
-    """Кастомный менеджен."""
-
-    def create_user(self, email, password=None, **extra_fields):
-        """Создание пользователя."""
-        if not email:
-            raise ValueError('Email is required')
-        email = self.normalize_email(email)
-        user = self.model(email=email, **extra_fields)
-        user.set_password(password)
-        user.save(using=self._db)
-        return user
-
-    def create_superuser(self, email, password=None, **extra_fields):
-        """Создание суперюзера."""
-        extra_fields.setdefault('is_staff', True)
-        extra_fields.setdefault('is_superuser', True)
-        extra_fields.setdefault('is_active', True)
-
-        if extra_fields.get('is_staff') is not True:
-            raise ValueError('Superuser must have is_staff=True.')
-        if extra_fields.get('is_superuser') is not True:
-            raise ValueError('Superuser must have is_superuser=True.')
-
-        return self.create_user(email, password, **extra_fields)
+from .constants import (
+    AVATAR_UPLOAD_TO,
+    MAX_EMAIL_LENGTH,
+    MAX_FIRST_NAME_LENGTH,
+    MAX_LAST_NAME_LENGTH,
+)
+from .managers import UserManager
 
 
-class CustomUser(AbstractUser):
+class User(AbstractUser):
     """Кастомная модель пользователя."""
 
     first_name = models.CharField(
-        max_length=150,
-        blank=False,
+        max_length=MAX_FIRST_NAME_LENGTH,
         verbose_name='Имя'
     )
     last_name = models.CharField(
-        max_length=150,
-        blank=False,
+        max_length=MAX_LAST_NAME_LENGTH,
         verbose_name='Фамилия'
     )
     email = models.EmailField(
-        unique=True, max_length=254, verbose_name='Емаил'
+        unique=True,
+        max_length=MAX_EMAIL_LENGTH,
+        verbose_name='Емаил'
     )
     avatar = models.ImageField(
-        upload_to='users/',
-        null=True,
+        upload_to=AVATAR_UPLOAD_TO,
         blank=True,
         verbose_name='Аватар'
     )
 
     USERNAME_FIELD = 'email'
-    REQUIRED_FIELDS = ['username']
+    REQUIRED_FIELDS = ['username', 'first_name', 'last_name']
+
+    objects = UserManager()
+
+    class Meta:
+        """Мета-настройки модели."""
+        verbose_name = 'Пользователь'
+        verbose_name_plural = 'Пользователи'
+
+    def __str__(self):
+        """Строковое представление."""
+        return f'{self.username}'
 
 
 class Follow(models.Model):
     """Модель подписки."""
 
     user = models.ForeignKey(
-        CustomUser,
+        User,
         on_delete=models.CASCADE,
         related_name='following',
         verbose_name='Подписчик'
     )
 
     author = models.ForeignKey(
-        CustomUser,
+        User,
         on_delete=models.CASCADE,
         related_name='followers',
         verbose_name='Подписанный'
     )
-
-    def __str__(self):
-        """Тестовое представление."""
-        return f'{self.user} подписчик {self.author}'
 
     class Meta:
         """Мета настройки модели."""
@@ -87,6 +74,11 @@ class Follow(models.Model):
 
         constraints = [
             models.UniqueConstraint(
-                fields=['user', 'author'], name='unique_follow'
+                fields=['user', 'author'],
+                name='unique_follow'
             )
         ]
+
+    def __str__(self):
+        """Строковое представление."""
+        return f'{self.user} подписчик {self.author}'

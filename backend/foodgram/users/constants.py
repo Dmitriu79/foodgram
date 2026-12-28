@@ -1,0 +1,6 @@
+"""Константы приложения users."""
+
+MAX_FIRST_NAME_LENGTH = 150
+MAX_LAST_NAME_LENGTH = 150
+MAX_EMAIL_LENGTH = 254
+AVATAR_UPLOAD_TO = 'users/'

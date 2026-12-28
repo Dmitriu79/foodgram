@@ -36,11 +36,11 @@ services:
 
   gateway:
     build:
-      context: ..
-      dockerfile: nginx/Dockerfile
+      context: ../nginx
+      dockerfile: Dockerfile
     container_name: gateway
     ports:
-      - "8000:80"
+      - "127.0.0.1:8000:80"
     volumes:
       - media:/mediafiles
       - static:/staticfiles

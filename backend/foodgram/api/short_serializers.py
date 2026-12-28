@@ -1,7 +1,7 @@
 """Краткий сериализатор рецепта."""
 from rest_framework import serializers
 
-from .models import Recipe
+from recipes.models import Recipe
 
 
 class ShortRecipeSerializer(serializers.ModelSerializer):
