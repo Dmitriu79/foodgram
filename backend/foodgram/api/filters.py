@@ -29,7 +29,7 @@ class RecipeFilter(filters.FilterSet):
             )
         return queryset
 
-    def filter_is_in_shopping_cart(self, queryset, name, value):
+    def filter_is_in_shopping_cart(self, queryset, _name, value):
         """Фильтр корзины покупок."""
         if value and self.request.user.is_authenticated:
             return queryset.filter(
@@ -37,7 +37,7 @@ class RecipeFilter(filters.FilterSet):
             )
         return queryset
 
-    def filter_tags(self, queryset, name, value):
+    def filter_tags(self, queryset, _name, value):
         """Фильтр по нескольким тегам."""
         tags = self.request.query_params.getlist('tags')
         if not tags:

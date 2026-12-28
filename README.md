@@ -1,10 +1,15 @@
 # Foodgram («Фудграм»)
 
+[![Foodgram CI/CD](https://github.com/dima79rus/foodgram/actions/workflows/foodgramm.yml/badge.svg?branch=main)](https://github.com/dima79rus/foodgram/actions/workflows/foodgramm.yml)
+
 Foodgram — веб-приложение для публикации рецептов и обмена ими. Пользователи
 создают рецепты с тегами, ингредиентами и фото, подписываются на авторов,
 добавляют рецепты в избранное и формируют список покупок.
 
 Продовый стенд: <https://nelzuagramm.ddns.net>
+
+Документация API: <https://nelzuagramm.ddns.net/api/docs/>
+
 
 ## Возможности
 
@@ -192,3 +197,11 @@ GitHub Actions (`.github/workflows/foodgramm.yml`) запускается при
 находиться `.env`, `data/` и `docs/`. Имена образов в
 `infra/docker-compose.prod.yml` соответствуют Docker Hub-пользователю
 `dima79rus`.
+
+
+## Автор
+
+Дмитрий
+
+- GitHub: <https://github.com/dima79rus>
+- Docker Hub: <https://hub.docker.com/u/dima79rus>
