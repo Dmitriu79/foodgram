@@ -1,7 +1,6 @@
 # Foodgram («Фудграм»)
 
-[![Foodgram CI/CD](https://github.com/dima79rus/foodgram/actions/workflows/foodgramm.yml/badge.svg?branch=main)](https://github.com/dima79rus/foodgram/actions/workflows/foodgramm.yml)
-
+[![Foodgram CI/CD](https://github.com/Dmitriu79/foodgram/actions/workflows/foodgramm.yml/badge.svg)](https://github.com/Dmitriu79/foodgram/actions/workflows/foodgramm.yml)
 Foodgram — веб-приложение для публикации рецептов и обмена ими. Пользователи
 создают рецепты с тегами, ингредиентами и фото, подписываются на авторов,
 добавляют рецепты в избранное и формируют список покупок.
