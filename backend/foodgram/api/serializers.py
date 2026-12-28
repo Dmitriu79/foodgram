@@ -31,7 +31,7 @@ class UserSerializer(BaseUserSerializer):
     class Meta(BaseUserSerializer.Meta):
         """Мета-настройки сериализатора."""
         model = User
-        fields = (
+        fields: tuple[str, ...] = (
             'id', 'username', 'email', 'first_name', 'last_name',
             'avatar', 'is_subscribed',
         )
@@ -55,7 +55,7 @@ class FollowSerializer(UserSerializer):
     class Meta(UserSerializer.Meta):
         """Мета-настройки сериализатора."""
         model = User
-        fields = UserSerializer.Meta.fields + (
+        fields: tuple[str, ...] = UserSerializer.Meta.fields + (
             'recipes', 'recipes_count',
         )
 
@@ -97,7 +97,7 @@ class FollowCreateSerializer(serializers.ModelSerializer):
     class Meta:
         """Мета-настройки сериализатора."""
         model = Follow
-        fields = ('user', 'author')
+        fields: tuple[str, ...] = ('user', 'author')
         validators = [
             UniqueTogetherValidator(
                 queryset=Follow.objects.all(),
@@ -127,7 +127,7 @@ class TagSerializer(serializers.ModelSerializer):
     class Meta:
         """Мета-настройки сериализатора."""
         model = Tag
-        fields = ('id', 'name', 'slug')
+        fields: tuple[str, ...] = ('id', 'name', 'slug')
 
 
 class IngredientSerializer(serializers.ModelSerializer):
@@ -136,7 +136,7 @@ class IngredientSerializer(serializers.ModelSerializer):
     class Meta:
         """Мета-настройки сериализатора."""
         model = Ingredient
-        fields = ('id', 'name', 'measurement_unit')
+        fields: tuple[str, ...] = ('id', 'name', 'measurement_unit')
 
 
 class RecipeIngredientSerializer(serializers.ModelSerializer):
@@ -152,7 +152,7 @@ class RecipeIngredientSerializer(serializers.ModelSerializer):
     class Meta:
         """Мета-настройки сериализатора."""
         model = RecipeIngredient
-        fields = ('id', 'name', 'amount', 'measurement_unit')
+        fields: tuple[str, ...] = ('id', 'name', 'amount', 'measurement_unit')
 
 
 class RecipeSerializer(serializers.ModelSerializer):
@@ -170,7 +170,7 @@ class RecipeSerializer(serializers.ModelSerializer):
     class Meta:
         """Мета-настройки сериализатора."""
         model = Recipe
-        fields = (
+        fields: tuple[str, ...] = (
             'id', 'tags', 'author', 'ingredients', 'is_favorited',
             'is_in_shopping_cart', 'name', 'image', 'text', 'cooking_time',
         )
@@ -201,7 +201,7 @@ class RecipeIngredientWriteSerializer(serializers.ModelSerializer):
     class Meta:
         """Мета-настройки сериализатора."""
         model = RecipeIngredient
-        fields = ('id', 'amount')
+        fields: tuple[str, ...] = ('id', 'amount')
 
 
 class RecipeCreateSerializer(serializers.ModelSerializer):
@@ -218,7 +218,7 @@ class RecipeCreateSerializer(serializers.ModelSerializer):
     class Meta:
         """Мета-настройки сериализатора."""
         model = Recipe
-        fields = (
+        fields: tuple[str, ...] = (
             'id', 'tags', 'author', 'ingredients',
             'name', 'image', 'text', 'cooking_time',
         )
@@ -324,7 +324,7 @@ class FavoriteSerializer(serializers.ModelSerializer):
     class Meta:
         """Мета-настройки сериализатора."""
         model = Favorite
-        fields = ('recipe', 'user')
+        fields: tuple[str, ...] = ('recipe', 'user')
         validators = [
             UniqueTogetherValidator(
                 queryset=Favorite.objects.all(),
@@ -342,7 +342,7 @@ class ShoppingCartSerializer(serializers.ModelSerializer):
     class Meta:
         """Мета-настройки сериализатора."""
         model = ShoppingCart
-        fields = ('recipe', 'user')
+        fields: tuple[str, ...] = ('recipe', 'user')
         validators = [
             UniqueTogetherValidator(
                 queryset=ShoppingCart.objects.all(),
