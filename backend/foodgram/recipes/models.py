@@ -105,6 +105,7 @@ class Tag(models.Model):
 
     class Meta:
         """Мета настройки класса."""
+
         verbose_name = 'Тег'
         verbose_name_plural = 'Теги'
         ordering = ['name']

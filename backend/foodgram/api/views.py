@@ -1,6 +1,5 @@
 """Представления рецептов."""
 from django.contrib.auth import get_user_model
-from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django_filters.rest_framework import DjangoFilterBackend
@@ -29,7 +28,11 @@ from .serializers import (
     TagSerializer,
     UserSerializer,
 )
-from .utilits import build_shopping_list_text, toggle_related
+from .utilits import (
+    build_shopping_list_text,
+    create_shopping_cart_response,
+    toggle_related,
+)
 
 User = get_user_model()
 
@@ -213,14 +216,7 @@ class RecipeViewSet(viewsets.ModelViewSet):
     def download_shopping_cart(self, request):
         """Скачивает список покупок текущего пользователя."""
         text = build_shopping_list_text(request.user)
-        response = HttpResponse(
-            text,
-            content_type='text/plain; charset=utf-8',
-        )
-        response['Content-Disposition'] = (
-            'attachment; filename="shopping_cart.txt"'
-        )
-        return response
+        return create_shopping_cart_response(text)
 
 
 class ShortLinkView(APIView):

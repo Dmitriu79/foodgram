@@ -1,6 +1,5 @@
-"""Константы приложения api"""
+"""Константы приложения api."""
 
-MIN_COOKING_TIME = 1
-
+# Параметры пагинации
 PAGE_SIZE = 6
 LIMIT_QUERY_PARAM = 'limit'

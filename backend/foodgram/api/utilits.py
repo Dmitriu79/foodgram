@@ -1,29 +1,13 @@
 """Утилиты."""
-import base64
-
-from django.core.files.base import ContentFile
 from django.db.models import Sum
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
-from rest_framework import serializers, status
+from rest_framework import status
 from rest_framework.response import Response
 
 from recipes.models import Recipe, RecipeIngredient
 
 from .short_serializers import ShortRecipeSerializer
-
-
-class Base64ImageField(serializers.ImageField):
-    """Поле для получения изображения в формате base64."""
-
-    def to_internal_value(self, data):
-        """Получение изображения в формате base64."""
-        if isinstance(data, str) and data.startswith('data:image'):
-            head, imgstr = data.split(';base64,')
-            ext = head.split('/')[-1]
-
-            data = ContentFile(base64.b64decode(imgstr), name='temp.' + ext)
-
-        return super().to_internal_value(data)
 
 
 def toggle_related(model, request, pk):
@@ -70,3 +54,15 @@ def build_shopping_list_text(user):
         for i in ingredients
     ]
     return '\n'.join(lines)
+
+
+def create_shopping_cart_response(text: str) -> HttpResponse:
+    """Формирует Http ответ для скачивания файла покупок."""
+    response = HttpResponse(
+        text,
+        content_type='text/plain; charset=utf-8',
+    )
+    response['Content-Disposition'] = (
+        'attachment; filename="shopping_cart.txt"'
+    )
+    return response

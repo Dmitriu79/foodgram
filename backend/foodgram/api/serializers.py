@@ -5,6 +5,7 @@ from djoser.serializers import UserSerializer as BaseUserSerializer
 from rest_framework import serializers
 from rest_framework.validators import UniqueTogetherValidator
 
+from recipes.constants import MIN_AMOUNT, MIN_COOKING_TIME
 from recipes.models import (
     Favorite,
     Ingredient,
@@ -15,9 +16,8 @@ from recipes.models import (
 )
 from users.models import Follow
 
-from .constants import MIN_COOKING_TIME
+from .fields import Base64ImageField
 from .short_serializers import ShortRecipeSerializer
-from .utilits import Base64ImageField
 
 User = get_user_model()
 
@@ -69,9 +69,7 @@ class FollowSerializer(UserSerializer):
         limit = (
             request.query_params.get('recipes_limit') if request else None
         )
-        recipes_author = Recipe.objects.filter(
-            author=obj
-        ).order_by('-id')
+        recipes_author = obj.recipes.order_by('-id')
 
         try:
             if limit is not None:
@@ -86,7 +84,7 @@ class FollowSerializer(UserSerializer):
 
     def get_recipes_count(self, obj):
         """Возвращает общее количество рецептов автора."""
-        return Recipe.objects.filter(author=obj).count()
+        return obj.recipes.count()
 
 
 class FollowCreateSerializer(serializers.ModelSerializer):
@@ -147,7 +145,7 @@ class RecipeIngredientSerializer(serializers.ModelSerializer):
     measurement_unit = serializers.CharField(
         source='ingredient.measurement_unit'
     )
-    amount = serializers.IntegerField(min_value=1)
+    amount = serializers.IntegerField(min_value=MIN_AMOUNT)
 
     class Meta:
         """Мета-настройки сериализатора."""
@@ -196,7 +194,7 @@ class RecipeIngredientWriteSerializer(serializers.ModelSerializer):
     """Сериализатор ингредиента при создании/обновлении рецепта."""
 
     id = serializers.PrimaryKeyRelatedField(queryset=Ingredient.objects.all())
-    amount = serializers.IntegerField(min_value=1)
+    amount = serializers.IntegerField(min_value=MIN_AMOUNT)
 
     class Meta:
         """Мета-настройки сериализатора."""
@@ -280,7 +278,6 @@ class RecipeCreateSerializer(serializers.ModelSerializer):
 
     def _save_ingredients(self, recipe, ingredients_data):
         """Сохраняет ингредиенты рецепта."""
-        recipe.recipe_ingredients.all().delete()
         RecipeIngredient.objects.bulk_create(
             RecipeIngredient(
                 recipe=recipe,
@@ -307,6 +304,7 @@ class RecipeCreateSerializer(serializers.ModelSerializer):
         tags = validated_data.pop('tags', None)
 
         instance.tags.set(tags)
+        instance.recipe_ingredients.all().delete()
         self._save_ingredients(instance, ingredients)
 
         return super().update(instance, validated_data)

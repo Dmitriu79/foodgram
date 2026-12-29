@@ -14,8 +14,7 @@ class RecipeFilter(filters.FilterSet):
     is_in_shopping_cart = filters.BooleanFilter(
         method='filter_is_in_shopping_cart'
     )
-    author = filters.NumberFilter(field_name='author__id')
-    tags = filters.CharFilter(method='filter_tags')
+    tags = filters.AllValuesMultipleFilter(field_name='tags__slug')
 
     class Meta:
         model = Recipe
@@ -35,13 +34,4 @@ class RecipeFilter(filters.FilterSet):
             return queryset.filter(
                 recipes_shoppingcart__user=self.request.user
             )
-        return queryset
-
-    def filter_tags(self, queryset, _name, value):
-        """Фильтр по нескольким тегам."""
-        tags = self.request.query_params.getlist('tags')
-        if not tags:
-            tags = [t.strip() for t in value.split(',') if t.strip()]
-        if tags:
-            return queryset.filter(tags__slug__in=tags).distinct()
         return queryset
